@@ -1,0 +1,17 @@
+{
+  "name": "Il diario del gatto",
+  "short_name": "Diario gatto",
+  "description": "Foto, crescita, visite e vaccini del tuo gatto.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6eeea",
+  "theme_color": "#e6eeea",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
