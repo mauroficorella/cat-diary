@@ -50,9 +50,9 @@ function cover() {
   const { cat } = state;
   const last = weights().at(-1);
   const age = ageOn(todayISO());
-  return h('header', { class: 'cover' },
-    h('div', { class: 'portrait' }, cat.photo ? photo(cat.photo, `Foto di ${cat.name}`) : icon('cat')),
-    h('div', null,
+  return h('header', { class: cat.photo ? 'cover' : 'cover no-photo' },
+    cat.photo ? photo(cat.photo, `Foto di ${cat.name}`) : h('div', { class: 'portrait' }, icon('cat')),
+    h('div', { class: cat.photo ? 'cover-name glass' : 'cover-name' },
       h('h1', null, cat.name),
       h('p', { class: 'lead' }, [formatAge(age), last && formatWeight(last.kg)].filter(Boolean).join(', '))));
 }
@@ -77,7 +77,7 @@ export function diaryView() {
       h('span', null, 'Il diario è salvato solo su questo dispositivo. Fai una copia di backup.')),
     items.length
       ? h('div', { class: 'ruler' }, [...groups.values()].map((group) =>
-        h('section', null, h('h2', { class: 'notch' }, group.label), group.items.map(({ record, draw }) => draw(record)))))
+        h('section', null, h('h2', { class: 'notch glass tinted' }, group.label), group.items.map(({ record, draw }) => draw(record)))))
       : h('div', { class: 'empty' },
         h('h2', null, 'La prima pagina è bianca'),
         h('p', null, `Scegli qualche foto di ${state.cat.name}, anche vecchia: il diario legge il giorno dello scatto e le mette in ordine da solo.`),

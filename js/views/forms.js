@@ -257,7 +257,7 @@ export function eventForm(event = null, from = null) {
   const before = read();
 
   sheet = openSheet({
-    title: event ? `Modifica ${KINDS[event.kind].label.toLowerCase()}` : from ? 'Registra il richiamo' : 'Nuova voce di salute',
+    title: event ? `Modifica ${KINDS[event.kind].label.toLowerCase()}` : from ? 'Registra il richiamo' : 'Nuova voce',
     content: h('div', { class: 'stack' }, kinds, title.el, suggestions, date.el, vet.el, notes.el, picker.el, weight.el, next.el,
       event && deleteButton('events', event, 'questa voce', () => sheet.close())),
     isDirty: () => read() !== before,

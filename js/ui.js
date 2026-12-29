@@ -80,7 +80,7 @@ export function ask({ title, body, confirm, cancel = 'Annulla', danger = false }
     const dialog = h('dialog', { class: 'ask', 'aria-labelledby': 'ask-title' },
       h('h2', { id: 'ask-title' }, title),
       body && h('p', null, body),
-      h('div', { class: 'row end' },
+      h('div', { class: 'ask-actions' },
         button(cancel, { onclick: () => done(false) }),
         button(confirm, { kind: danger ? 'danger' : 'primary', onclick: () => done(true) })));
     mount(dialog, () => resolve(answer));
@@ -92,7 +92,7 @@ export function ask({ title, body, confirm, cancel = 'Annulla', danger = false }
  * qualcosa da correggere; in quel caso il foglio resta aperto.
  */
 export function openSheet({ title, content, onSave, saveLabel = 'Salva', isDirty = () => false, onclosed }) {
-  const save = onSave && h('button', { type: 'submit', class: 'button primary' }, saveLabel);
+  const save = onSave && h('button', { type: 'submit', class: 'button glass tinted' }, saveLabel);
   const close = () => dialog.close();
   const cancel = async () => {
     if (isDirty() && !(await ask({
@@ -117,7 +117,7 @@ export function openSheet({ title, content, onSave, saveLabel = 'Salva', isDirty
     },
   },
   h('header', { class: 'sheet-bar' },
-    button(onSave ? 'Annulla' : 'Chiudi', { kind: 'quiet', onclick: cancel }), h('h2', { id: 'sheet-title' }, title), save ?? h('span')),
+    iconButton(onSave ? 'Annulla' : 'Chiudi', 'close', { class: 'icon-button glass', onclick: cancel }), h('h2', { id: 'sheet-title' }, title), save ?? h('span')),
   h('div', { class: 'sheet-body' }, content));
 
   const dialog = h('dialog', {
@@ -136,8 +136,8 @@ export function openSheet({ title, content, onSave, saveLabel = 'Salva', isDirty
 /** Le foto a tutto schermo; si scorre con il dito o con le frecce. */
 export function openViewer(photos, index = 0) {
   const urls = [];
-  const count = h('p', { class: 'viewer-count', 'aria-live': 'polite' });
-  const slides = photos.map((p) => h('figure', null, h('img', { alt: p.caption ?? '' }), p.caption && h('figcaption', null, p.caption)));
+  const count = h('p', { class: 'viewer-count glass dark', 'aria-live': 'polite', hidden: photos.length < 2 });
+  const slides = photos.map((p) => h('figure', null, h('img', { alt: p.caption ?? '' }), p.caption && h('figcaption', null, h('span', { class: 'glass dark' }, p.caption))));
   const track = h('div', { class: 'viewer-track', tabindex: '0' }, slides);
   const current = () => Math.round(track.scrollLeft / track.clientWidth) || 0;
 
@@ -167,9 +167,9 @@ export function openViewer(photos, index = 0) {
     },
   },
   track,
-  h('div', { class: 'viewer-bar' }, count, iconButton('Chiudi', 'close', { onclick: () => dialog.close() })),
-  photos.length > 1 && iconButton('Foto precedente', 'left', { class: 'icon-button viewer-prev', onclick: () => go(-1) }),
-  photos.length > 1 && iconButton('Foto successiva', 'right', { class: 'icon-button viewer-next', onclick: () => go(1) }));
+  h('div', { class: 'viewer-bar' }, count, iconButton('Chiudi', 'close', { class: 'icon-button glass dark', onclick: () => dialog.close() })),
+  photos.length > 1 && iconButton('Foto precedente', 'left', { class: 'icon-button glass dark viewer-prev', onclick: () => go(-1) }),
+  photos.length > 1 && iconButton('Foto successiva', 'right', { class: 'icon-button glass dark viewer-next', onclick: () => go(1) }));
   mount(dialog, () => urls.forEach((url) => URL.revokeObjectURL(url)));
   track.scrollLeft = index * track.clientWidth;
   update();
@@ -178,7 +178,7 @@ export function openViewer(photos, index = 0) {
 let toastTimer;
 export function toast(message, tone = 'info') {
   document.querySelector('.toast')?.remove();
-  const el = h('p', { class: `toast ${tone}`, role: tone === 'error' ? 'alert' : 'status' }, message);
+  const el = h('p', { class: `toast glass ${tone}`, role: tone === 'error' ? 'alert' : 'status' }, message);
   // Un avviso fuori dalla finestra aperta resterebbe nascosto sotto di essa.
   ([...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body).append(el);
   clearTimeout(toastTimer);

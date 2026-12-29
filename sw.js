@@ -35,21 +35,35 @@ async function refresh() {
   const files = await Promise.all(SHELL.map(async (url) => [url, await fetch(url, { cache: 'no-cache' })]));
   const broken = files.find(([, response]) => !response.ok);
   if (broken) throw new Error(`Aggiornamento saltato: ${broken[0]} risponde ${broken[1].status}`);
+  const copies = await Promise.all(files.map(async ([url, response]) => [url, await forCache(response)]));
   const cache = await caches.open(CACHE);
-  await Promise.all(files.map(([url, response]) => cache.put(url, response)));
+  await Promise.all(copies.map(([url, response]) => cache.put(url, response)));
 }
 
-self.addEventListener('install', (event) => event.waitUntil(refresh().then(() => self.skipWaiting())));
+/**
+ * GitHub Pages dice "valido per 10 minuti": riaprendo l'app entro quel tempo il browser
+ * riuserebbe i file vecchi che ha in memoria. Così invece li chiede ogni volta a noi.
+ */
+async function forCache(response) {
+  const headers = { 'Content-Type': response.headers.get('Content-Type'), 'Cache-Control': 'no-store' };
+  return new Response(await response.blob(), { headers });
+}
+
+/** Aspetta che la pagina appena aperta abbia finito di caricarsi con i file che ha. */
+const afterLoading = () => new Promise((resolve) => setTimeout(resolve, 3000));
+
+self.addEventListener('install', (event) => {
+  const isUpdate = Boolean(self.registration.active);
+  event.waitUntil((isUpdate ? afterLoading() : Promise.resolve()).then(refresh).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   const opening = request.mode === 'navigate';
-  if (opening) {
-    const later = new Promise((resolve) => setTimeout(resolve, 3000)); // la pagina finisce prima di caricarsi
-    event.waitUntil(later.then(refresh).catch(() => {})); // senza rete si riprova alla prossima apertura
-  }
+  // Senza rete l'aggiornamento non riesce: si riprova alla prossima apertura.
+  if (opening) event.waitUntil(afterLoading().then(refresh).catch(() => {}));
   event.respondWith(
     caches.open(CACHE)
       .then((cache) => cache.match(opening ? './' : request, { ignoreSearch: true }))
